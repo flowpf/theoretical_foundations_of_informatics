@@ -1,0 +1,383 @@
+from collections import deque
+
+tree = {
+"Завод": ["Основное производство", "Логистика", "Техническая служба"],
+"Основное производство": ["Литейный цех", "Сборочный цех"],
+"Логистика": ["Склад готовой продукции", "Транспортный отдел"],
+"Сборочный цех": ["Участок монтажа"],
+"Техническая служба": [],
+"Литейный цех": [],
+"Склад готовой продукции": [],
+"Транспортный отдел": [],
+"Участок монтажа": [],
+}
+def get_children(tree, node, acc=None):
+    """ Возвращает список всех детских узлов указанного узла. """
+    return [c for c in tree.get(node, []) if c in tree]
+
+def get_leaves(tree, node, acc=None):
+    """ Выводит список всех листьев дерева, начиная с указанного узла. """
+    if acc is None:
+        acc = []
+    kids = get_children(tree, node)
+    if not kids:
+        acc.append(node)
+    else:
+        for kid in kids:
+            get_leaves(tree, kid, acc)
+    return acc
+
+def tree_height(tree, node):
+    """Определяет высоту дерева, начиная с указанного узла."""
+    kids = get_children(tree, node)
+    if not kids:
+        return 0
+    return 1 + max(tree_height(tree, c) for c in kids)
+
+def find_path(tree, target, node=None, path=None):
+    """Ищет файл по имени, возвращает путь до него или None."""
+    if path is None:
+        path = [node]
+    if target in tree.get(node, []):
+        return path + [target]
+    for child in get_children(tree, node):
+        found = find_path(tree, target, child, path + [child])
+        if found:
+            return found
+    return None
+
+def task1():
+    find_path(tree, "Участок монтажа", "Завод")
+    print(height := tree_height(tree, "Завод"))  # 3
+    print(' -> '.join(find_path(tree, "Участок монтажа", "Завод"))) 
+
+
+
+keys = [45, 25, 65, 15, 35, 55, 75, 60]
+
+
+class BSTNode:
+    def __init__(self, key):
+        self.key = key
+        self.right = None
+        self.left = None
+
+
+def insert(node, key):
+    if node is None:
+        return BSTNode(key)
+
+    if key < node.key:
+        node.left = insert(node.left, key)
+    else:
+        node.right = insert(node.right, key)
+    return node
+
+
+def search(node, key, visited=None):
+    if visited is None:
+        visited = []
+
+    if node is None:
+        return False, visited
+
+    visited.append(node.key)
+
+    if key == node.key:
+        return True, visited
+
+    if key < node.key:
+        return search(node.left, key, visited)
+
+    return search(node.right, key, visited)
+
+
+def inorder(node, acc=None):
+    if acc is None:
+        acc = []
+
+    if node is None:
+        return acc
+
+    inorder(node.left, acc)
+    acc.append(node.key)
+    inorder(node.right, acc)
+
+    return acc
+
+
+def height(node):
+    if node is None:
+        return -1
+
+    return 1 + max(height(node.left), height(node.right))
+
+
+class BST:
+    def __init__(self):
+        self.root = None
+
+    def insert(self, key):
+        self.root = insert(self.root, key)
+
+    def search(self, key):
+        return search(self.root, key)
+
+    def tree_height(self):
+        return height(self.root)
+
+
+def task2():
+    bst = BST()
+
+    for key in keys:
+        bst.insert(key)
+
+    print("Обход дерева:", inorder(bst.root))
+
+    for key in [60, 58]:
+        found, visited = bst.search(key)
+        print(f"Поиск {key}:")
+        print("Найдено:", found)
+        print("Посещённые узлы:", visited)
+
+    print("Высота первого дерева:", bst.tree_height())
+
+    # Второе дерево: вставка по возрастанию
+    bst2 = BST()
+
+    for key in sorted(keys):
+        bst2.insert(key)
+
+    print("Высота второго дерева:", bst2.tree_height())
+
+
+
+vertices = ["A", "B", "C", "D", "E", "F", "G"]
+
+edges = [
+    ("A", "B"), ("A", "C"),
+    ("B", "D"),
+    ("C", "D"), ("C", "E"),
+    ("D", "E"),
+    ("E", "F"), ("E", "C")
+]
+
+
+# Создание списка смежности
+graph = {v: [] for v in vertices}
+
+for u, v in edges:
+    graph[u].append(v)
+
+
+vertices = ["A", "B", "C", "D", "E", "F", "G"]
+
+# Маршруты перемещения материалов
+edges = [
+    ("A", "B"), ("A", "C"),
+    ("B", "D"),
+    ("C", "D"), ("C", "E"),
+    ("D", "E"),
+    ("E", "F"), ("E", "C")
+]
+
+# Названия объектов предприятия
+objects = {
+    "A": "Центральный склад сырья",
+    "B": "Заготовительный цех",
+    "C": "Склад комплектующих",
+    "D": "Механический цех",
+    "E": "Сборочный цех",
+    "F": "Склад готовой продукции",
+    "G": "Резервный склад"
+}
+
+# Создание списка смежности
+graph = {v: [] for v in vertices}
+
+for u, v in edges:
+    graph[u].append(v)
+
+
+def has_cycle(node, visited, path):
+    """Проверяет наличие цикла в ориентированном графе."""
+    visited.add(node)
+    path.add(node)
+
+    for child in graph[node]:
+        if child in path:
+            return True
+        if child not in visited:
+            if has_cycle(child, visited, path):
+                return True
+
+    path.remove(node)
+    return False
+
+
+def task3():
+    # 1. Вывод списка смежности
+    print("Список смежности:")
+
+    for vertex in graph:
+        print(vertex, objects[vertex], ":", graph[vertex])
+
+    # 2. Построение матрицы смежности
+    matrix = []
+
+    for u in vertices:
+        row = []
+
+        for v in vertices:
+            row.append(1 if v in graph[u] else 0)
+
+        matrix.append(row)
+
+    print("\nМатрица смежности:")
+    print("  ", vertices)
+
+    for i in range(len(vertices)):
+        print(vertices[i], matrix[i])
+
+    # 3. Количество входящих и исходящих рёбер вершины C
+    incoming = sum(
+        1 for u in vertices if "C" in graph[u]
+    )
+
+    outgoing = len(graph["C"])
+
+    print("\nВершина C:", objects["C"])
+    print("Входящие рёбра:", incoming)
+    print("Исходящие рёбра:", outgoing)
+
+    # 4. Поиск изолированных вершин
+    isolated = []
+
+    for v in vertices:
+        incoming_count = sum(
+            1 for u in vertices if v in graph[u]
+        )
+
+        outgoing_count = len(graph[v])
+
+        if incoming_count == 0 and outgoing_count == 0:
+            isolated.append(v)
+
+    print("\nИзолированные вершины:", isolated)
+
+    # 5. Проверка наличия цикла в ориентированном графе
+    def has_cycle(node, visited, path):
+        visited.add(node)
+        path.add(node)
+
+        for child in graph[node]:
+
+            if child in path:
+                return True
+
+            if child not in visited:
+                if has_cycle(child, visited, path):
+                    return True
+
+        path.remove(node)
+        return False
+
+    visited = set()
+    cycle = False
+
+    for v in vertices:
+        if v not in visited:
+            if has_cycle(v, visited, set()):
+                cycle = True
+                break
+
+    print("\nЕсть ли цикл:", cycle)
+
+    if cycle:
+        print("Пример цикла: C -> E -> C")
+
+
+
+
+
+
+def shortest_path(graph, start, end):
+    """Поиск кратчайшего пути с помощью BFS."""
+
+    if start not in graph or end not in graph:
+        return None
+
+    queue = deque([[start]])
+    visited = {start}
+
+    while queue:
+        path = queue.popleft()
+        node = path[-1]
+
+        if node == end:
+            return path
+
+        for neighbor in graph[node]:
+
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(path + [neighbor])
+
+    return None
+
+
+def task4():
+
+    # 1. Кратчайший маршрут от A до F
+    path = shortest_path(graph, "A", "F")
+
+    print("\nКратчайший маршрут A -> F:", path)
+
+    if path is not None:
+        print("Количество переходов:", len(path) - 1)
+
+    # 2. Проверка маршрута от A до G
+    path = shortest_path(graph, "A", "G")
+
+    print("\nМаршрут A -> G:", path)
+
+    if path is None:
+        print("Маршрут отсутствует")
+
+    # 3. Проверка маршрута от F до A
+    path = shortest_path(graph, "F", "A")
+
+    print("\nМаршрут F -> A:", path)
+
+    if path is None:
+        print("Маршрут отсутствует")
+
+
+def menu():
+    while True:
+        print("\nВыберите задание:")
+        print("1. Дерево предприятия")
+        print("2. Двоичное дерево поиска")
+        print("3. Граф предприятия")
+        print("4. Кратчайший путь в графе")
+        print("5. Выход")
+
+
+        choice = input("Введите номер задания (1-5): ")
+
+        if choice == "1":
+            task1()
+        elif choice == "2":
+            task2()
+        elif choice == "3":
+            task3()
+        elif choice == "4":
+            task4()
+        elif choice == "5":
+            print("Выход из программы.")
+            break
+        else:
+            print("Неверный выбор. Попробуйте снова.")
+
+menu()
