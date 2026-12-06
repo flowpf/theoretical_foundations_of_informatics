@@ -34,16 +34,17 @@ def tree_height(tree, node):
         return 0
     return 1 + max(tree_height(tree, c) for c in kids)
 
-def find_path(tree, target, node=None, path=None):
-    """Ищет файл по имени, возвращает путь до него или None."""
-    if path is None:
-        path = [node]
-    if target in tree.get(node, []):
-        return path + [target]
+def find_path(tree, target, node):
+    if node not in tree:
+        return None
+    if node == target:
+        return [node]
+
     for child in get_children(tree, node):
-        found = find_path(tree, target, child, path + [child])
+        found = find_path(tree, target, child)
         if found:
-            return found
+            return [node, *found]
+
     return None
 
 def task1():
@@ -163,25 +164,6 @@ edges = [
     ("E", "F"), ("E", "C")
 ]
 
-
-# Создание списка смежности
-graph = {v: [] for v in vertices}
-
-for u, v in edges:
-    graph[u].append(v)
-
-
-vertices = ["A", "B", "C", "D", "E", "F", "G"]
-
-# Маршруты перемещения материалов
-edges = [
-    ("A", "B"), ("A", "C"),
-    ("B", "D"),
-    ("C", "D"), ("C", "E"),
-    ("D", "E"),
-    ("E", "F"), ("E", "C")
-]
-
 # Названия объектов предприятия
 objects = {
     "A": "Центральный склад сырья",
@@ -198,7 +180,6 @@ graph = {v: [] for v in vertices}
 
 for u, v in edges:
     graph[u].append(v)
-
 
 def has_cycle(node, visited, path):
     """Проверяет наличие цикла в ориентированном графе."""
@@ -380,4 +361,5 @@ def menu():
         else:
             print("Неверный выбор. Попробуйте снова.")
 
-menu()
+if __name__ == "__main__":
+    menu()
